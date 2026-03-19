@@ -92,10 +92,6 @@ function mergeLegacyIntoDefaults(params: {
   params.raw[params.rootKey] = root;
 }
 
-// NOTE: tools.alsoAllow was introduced after legacy migrations; no legacy migration needed.
-
-// tools.alsoAllow legacy migration intentionally omitted (field not shipped in prod).
-
 export const LEGACY_CONFIG_MIGRATIONS_PART_3: LegacyConfigMigration[] = [
   {
     // v2026.2.26 added a startup guard requiring gateway.controlUi.allowedOrigins (or the
@@ -183,7 +179,6 @@ export const LEGACY_CONFIG_MIGRATIONS_PART_3: LegacyConfigMigration[] = [
       changes.push('Updated auth.profiles["anthropic:claude-cli"].mode → "oauth".');
     },
   },
-  // tools.alsoAllow migration removed (field not shipped in prod; enforce via schema instead).
   {
     id: "tools.bash->tools.exec",
     describe: "Move tools.bash to tools.exec",
