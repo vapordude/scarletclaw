@@ -1,6 +1,6 @@
-import type { OpenClawConfig } from "../config/config.js";
+import type { GatewayAuthConfig, OpenClawConfig } from "../config/config.js";
 import { resolveGatewayPort } from "../config/config.js";
-import { isValidEnvSecretRefId, type SecretInput } from "../config/types.secrets.js";
+import { isValidEnvSecretRefId } from "../config/types.secrets.js";
 import {
   maybeAddTailnetOriginToControlUiAllowedOrigins,
   TAILSCALE_DOCS_LINES,
@@ -159,7 +159,7 @@ export async function promptGatewayConfig(
     tailscaleResetOnExit = false;
   }
 
-  let gatewayToken: SecretInput | undefined;
+  let gatewayToken: GatewayAuthConfig["token"];
   let gatewayTokenForCalls: string | undefined;
   let gatewayPassword: string | undefined;
   let trustedProxyConfig:
