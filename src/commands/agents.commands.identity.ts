@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { resolveAgentWorkspaceDir, resolveDefaultAgentId } from "../agents/agent-scope.js";
-import { identityHasValues, parseIdentityMarkdown } from "../agents/identity-file.js";
+import { type AgentIdentityFile, identityHasValues, parseIdentityMarkdown } from "../agents/identity-file.js";
 import { DEFAULT_IDENTITY_FILENAME } from "../agents/workspace.js";
 import { writeConfigFile } from "../config/config.js";
 import { logConfigUpdated } from "../config/logging.js";
@@ -12,7 +12,6 @@ import { defaultRuntime } from "../runtime.js";
 import { resolveUserPath, shortenHomePath } from "../utils.js";
 import { requireValidConfig } from "./agents.command-shared.js";
 import {
-  type AgentIdentity,
   findAgentEntryIndex,
   listAgentEntries,
   loadAgentIdentity,
@@ -37,7 +36,7 @@ const coerceTrimmed = (value?: string) => {
   return trimmed ? trimmed : undefined;
 };
 
-async function loadIdentityFromFile(filePath: string): Promise<AgentIdentity | null> {
+async function loadIdentityFromFile(filePath: string): Promise<AgentIdentityFile | null> {
   try {
     const content = await fs.readFile(filePath, "utf-8");
     const parsed = parseIdentityMarkdown(content);
@@ -122,7 +121,7 @@ export async function agentsSetIdentityCommand(
     agentId = matches[0];
   }
 
-  let identityFromFile: AgentIdentity | null = null;
+  let identityFromFile: AgentIdentityFile | null = null;
   if (wantsIdentityFile) {
     if (identityFilePath) {
       identityFromFile = await loadIdentityFromFile(identityFilePath);
