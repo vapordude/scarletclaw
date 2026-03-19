@@ -318,16 +318,18 @@ async function cleanupNewBitable(
         cleanedRows = emptyRecordIds.length;
       } catch {
         // Fallback: delete one by one if batch API is unavailable
-        for (const recordId of emptyRecordIds) {
-          try {
-            await client.bitable.appTableRecord.delete({
-              path: { app_token: appToken, table_id: tableId, record_id: recordId },
-            });
-            cleanedRows++;
-          } catch (err) {
-            logger.debug(`Failed to delete empty row ${recordId}: ${err}`);
-          }
-        }
+        await Promise.all(
+          emptyRecordIds.map(async (recordId) => {
+            try {
+              await client.bitable.appTableRecord.delete({
+                path: { app_token: appToken, table_id: tableId, record_id: recordId },
+              });
+              cleanedRows++;
+            } catch (err) {
+              logger.debug(`Failed to delete empty row ${recordId}: ${err}`);
+            }
+          })
+        );
       }
     }
   }
