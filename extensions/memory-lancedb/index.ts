@@ -183,6 +183,21 @@ class Embeddings {
     const response = await this.client.embeddings.create(params);
     return response.data[0].embedding;
   }
+
+  async embedBatch(texts: string[]): Promise<number[][]> {
+    const params: { model: string; input: string[]; dimensions?: number } = {
+      model: this.model,
+      input: texts,
+    };
+    if (this.dimensions) {
+      params.dimensions = this.dimensions;
+    }
+    const response = await this.client.embeddings.create(params);
+    // Sort by index just in case, though API usually returns in order
+    return response.data
+      .sort((a, b) => a.index - b.index)
+      .map((d) => d.embedding);
+  }
 }
 
 // ============================================================================
@@ -628,25 +643,35 @@ const memoryPlugin = {
           }
 
           // Store each capturable piece (limit to 3 per conversation)
-          let stored = 0;
-          for (const text of toCapture.slice(0, 3)) {
-            const category = detectCategory(text);
-            const vector = await embeddings.embed(text);
-
-            // Check for duplicates (high similarity threshold)
-            const existing = await db.search(vector, 1, 0.95);
-            if (existing.length > 0) {
-              continue;
-            }
-
-            await db.store({
-              text,
-              vector,
-              importance: 0.7,
-              category,
-            });
-            stored++;
+          const textsToProcess = toCapture.slice(0, 3);
+          if (textsToProcess.length === 0) {
+            return;
           }
+
+          // Batch embedding generation
+          const vectors = await embeddings.embedBatch(textsToProcess);
+
+          // Parallel duplicate checks
+          const searchResults = await Promise.all(
+            vectors.map((vector) => db.search(vector, 1, 0.95)),
+          );
+
+          // Prepare non-duplicate entries
+          const entriesToStore = [];
+          for (let i = 0; i < textsToProcess.length; i++) {
+            if (searchResults[i].length === 0) {
+              entriesToStore.push({
+                text: textsToProcess[i],
+                vector: vectors[i],
+                importance: 0.7,
+                category: detectCategory(textsToProcess[i]),
+              });
+            }
+          }
+
+          // Parallel database writes
+          await Promise.all(entriesToStore.map((entry) => db.store(entry)));
+          const stored = entriesToStore.length;
 
           if (stored > 0) {
             api.logger.info(`memory-lancedb: auto-captured ${stored} memories`);
