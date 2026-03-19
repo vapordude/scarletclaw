@@ -98,23 +98,19 @@ function shouldRemoveElement(element: Element): boolean {
     return true;
   }
 
-  // aria-hidden=true
   if (element.getAttribute("aria-hidden") === "true") {
     return true;
   }
 
-  // hidden attribute
   if (element.hasAttribute("hidden")) {
     return true;
   }
 
-  // class-based hiding
   const className = element.getAttribute("class") ?? "";
   if (hasHiddenClass(className)) {
     return true;
   }
 
-  // inline style-based hiding
   const style = element.getAttribute("style") ?? "";
   if (style && isStyleHidden(style)) {
     return true;
