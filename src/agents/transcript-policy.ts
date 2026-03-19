@@ -97,9 +97,9 @@ export function resolveTranscriptPolicy(params: {
       : sanitizeToolCallIds
         ? "strict"
         : undefined;
-  // All providers need orphaned tool_result repair after history truncation.
-  // OpenAI rejects function_call_output items whose call_id has no matching
-  // function_call in the conversation, so the repair must run universally.
+  // All providers need orphaned tool result repair after history truncation.
+  // OpenAI rejects function call output items whose call id has no matching
+  // function call in the conversation, so the repair must run universally.
   const repairToolUseResultPairing = true;
   const sanitizeThoughtSignatures =
     shouldSanitizeGeminiThoughtSignaturesForProvider || isGoogle
