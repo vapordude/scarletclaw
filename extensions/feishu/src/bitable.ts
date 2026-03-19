@@ -279,22 +279,24 @@ async function cleanupNewBitable(
       (f) => !f.is_primary && DEFAULT_CLEANUP_FIELD_TYPES.has(f.type ?? 0),
     );
 
-    for (const field of defaultFieldsToDelete) {
-      if (field.field_id) {
-        try {
-          await client.bitable.appTableField.delete({
-            path: {
-              app_token: appToken,
-              table_id: tableId,
-              field_id: field.field_id,
-            },
-          });
-          cleanedFields++;
-        } catch (err) {
-          logger.debug(`Failed to delete default field ${field.field_name}: ${err}`);
+    await Promise.all(
+      defaultFieldsToDelete.map(async (field) => {
+        if (field.field_id) {
+          try {
+            await client.bitable.appTableField.delete({
+              path: {
+                app_token: appToken,
+                table_id: tableId,
+                field_id: field.field_id,
+              },
+            });
+            cleanedFields++;
+          } catch (err) {
+            logger.debug(`Failed to delete default field ${field.field_name}: ${err}`);
+          }
         }
-      }
-    }
+      }),
+    );
   }
 
   // Step 2: Delete empty placeholder rows (batch when possible)
