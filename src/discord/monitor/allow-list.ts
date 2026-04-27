@@ -324,25 +324,27 @@ export function resolveDiscordCommandAuthorized(params: {
 
 export function resolveDiscordGuildEntry(params: {
   guild?: Guild<true> | Guild | null;
+  guildId?: string;
   guildEntries?: Record<string, DiscordGuildEntryResolved>;
 }): DiscordGuildEntryResolved | null {
   const guild = params.guild;
   const entries = params.guildEntries;
-  if (!guild || !entries) {
+  const guildId = params.guildId || guild?.id;
+  if (!entries || !guildId) {
     return null;
   }
-  const byId = entries[guild.id];
+  const byId = entries[guildId];
   if (byId) {
-    return { ...byId, id: guild.id };
+    return { ...byId, id: guildId };
   }
-  const slug = normalizeDiscordSlug(guild.name ?? "");
-  const bySlug = entries[slug];
+  const slug = normalizeDiscordSlug(guild?.name ?? "");
+  const bySlug = slug ? entries[slug] : null;
   if (bySlug) {
-    return { ...bySlug, id: guild.id, slug: slug || bySlug.slug };
+    return { ...bySlug, id: guildId, slug: slug || bySlug.slug };
   }
   const wildcard = entries["*"];
   if (wildcard) {
-    return { ...wildcard, id: guild.id, slug: slug || wildcard.slug };
+    return { ...wildcard, id: guildId, slug: slug || wildcard.slug };
   }
   return null;
 }

@@ -404,7 +404,7 @@ function resolveDiscordModelPickerPreferenceScope(params: {
 }): DiscordModelPickerPreferenceScope {
   return {
     accountId: params.accountId,
-    guildId: params.interaction.guild?.id ?? undefined,
+    guildId: params.interaction.rawData.guild_id ?? undefined,
     userId: params.userId,
   };
 }
@@ -431,11 +431,12 @@ async function resolveDiscordModelPickerRoute(params: {
     channelType === ChannelType.PrivateThread ||
     channelType === ChannelType.AnnouncementThread;
   const rawChannelId = channel?.id ?? "unknown";
+  const rawGuildId = interaction.rawData.guild_id;
   const memberRoleIds = Array.isArray(interaction.rawData.member?.roles)
     ? interaction.rawData.member.roles.map((roleId: string) => String(roleId))
     : [];
   let threadParentId: string | undefined;
-  if (interaction.guild && channel && isThreadChannel && rawChannelId) {
+  if (rawGuildId && channel && isThreadChannel && rawChannelId) {
     const channelInfo = await resolveDiscordChannelInfo(interaction.client, rawChannelId);
     const parentInfo = await resolveDiscordThreadParentInfo({
       client: interaction.client,
@@ -456,7 +457,7 @@ async function resolveDiscordModelPickerRoute(params: {
   return resolveDiscordBoundConversationRoute({
     cfg,
     accountId,
-    guildId: interaction.guild?.id ?? undefined,
+    guildId: rawGuildId ?? undefined,
     memberRoleIds,
     isDirectMessage,
     isGroupDm,
@@ -1335,6 +1336,7 @@ async function dispatchDiscordCommandInteraction(params: {
     },
     allowNameMatching,
   });
+  const rawGuildId = interaction.rawData.guild_id;
   const commandsAllowFromAccess = resolveDiscordNativeCommandAllowlistAccess({
     cfg,
     accountId,
@@ -1347,13 +1349,14 @@ async function dispatchDiscordCommandInteraction(params: {
       ? "direct"
       : isThreadChannel
         ? "thread"
-        : interaction.guild
+        : rawGuildId
           ? "channel"
           : "group",
     conversationId: rawChannelId || undefined,
   });
   const guildInfo = resolveDiscordGuildEntry({
     guild: interaction.guild ?? undefined,
+    guildId: rawGuildId ?? undefined,
     guildEntries: discordConfig?.guilds,
   });
   let threadParentId: string | undefined;
@@ -1595,13 +1598,13 @@ async function dispatchDiscordCommandInteraction(params: {
     return;
   }
 
-  const isGuild = Boolean(interaction.guild);
+  const isGuild = Boolean(rawGuildId);
   const channelId = rawChannelId || "unknown";
   const interactionId = interaction.rawData.id;
   const route = resolveDiscordBoundConversationRoute({
     cfg,
     accountId,
-    guildId: interaction.guild?.id ?? undefined,
+    guildId: rawGuildId ?? undefined,
     memberRoleIds,
     isDirectMessage,
     isGroupDm,

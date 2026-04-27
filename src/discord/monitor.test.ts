@@ -239,7 +239,20 @@ describe("discord guild/channel resolution", () => {
       "123": { slug: "friends-of-openclaw" },
     });
     const resolved = resolveDiscordGuildEntry({
+      guildId: "123",
       guild: fakeGuild("123", "Friends of OpenClaw"),
+      guildEntries,
+    });
+    expect(resolved?.id).toBe("123");
+    expect(resolved?.slug).toBe("friends-of-openclaw");
+  });
+
+  it("resolves guild entry by guildId only", () => {
+    const guildEntries = makeEntries({
+      "123": { slug: "friends-of-openclaw" },
+    });
+    const resolved = resolveDiscordGuildEntry({
+      guildId: "123",
       guildEntries,
     });
     expect(resolved?.id).toBe("123");
@@ -263,6 +276,7 @@ describe("discord guild/channel resolution", () => {
       "*": { requireMention: false },
     });
     const resolved = resolveDiscordGuildEntry({
+      guildId: "123",
       guild: fakeGuild("123", "Friends of OpenClaw"),
       guildEntries,
     });
