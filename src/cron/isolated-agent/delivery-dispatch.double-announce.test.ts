@@ -1,13 +1,5 @@
 /**
  * Tests for the double-announce bug in cron delivery dispatch.
- *
- * Bug: early return paths in text finalization (active subagent suppression
- * and stale interim message suppression) returned without setting
- * deliveryAttempted = true. The timer saw deliveryAttempted = false and
- * fired enqueueSystemEvent as a fallback, causing a second delivery.
- *
- * Fix: both early return paths now set deliveryAttempted = true before
- * returning so the timer correctly skips the system-event fallback.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
